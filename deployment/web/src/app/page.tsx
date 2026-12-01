@@ -35,43 +35,40 @@ const LEVEL_NAMES: Record<string, string> = {
 
 const COVERAGE_SCALE = 10;
 const CUT_OFFS = [1.1, 4.5];
-
-type Choice = { arch: string; backbone: string; init: string };
-
-const DEFAULT_CHOICE: Choice = { arch: "segformer", backbone: "mit_b3", init: "imagenet" };
+const ZONES = [
+  { level: "low", size: CUT_OFFS[0] },
+  { level: "moderate", size: CUT_OFFS[1] - CUT_OFFS[0] },
+  { level: "high", size: COVERAGE_SCALE - CUT_OFFS[1] },
+];
 
 export default function Dashboard() {
-  const [models, setModels] = useState<ModelInfo[]>([]);
-  const [choice, setChoice] = useState<Choice>(DEFAULT_CHOICE);
+  const [model, setModel] = useState<ModelInfo | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [result, setResult] = useState<Prediction | null>(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
-  const fileInput = useRef<HTMLInputElement>(null);
   const latestRequest = useRef(0);
 
   const photoUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
 
   useEffect(() => {
     listModels()
-      .then(setModels)
+      .then((rows) => setModel(best(rows)))
       .catch(() => setError("Cannot reach the server. It may be waking up, refresh in a minute."));
   }, []);
 
-  const archs = unique(models.map((m) => m.arch));
-  const backbones = unique(models.filter((m) => m.arch === choice.arch).map((m) => m.backbone));
-  const inits = models.filter((m) => m.arch === choice.arch && m.backbone === choice.backbone);
+  async function pickPhoto(file: File | undefined) {
+    if (!file || !model) return;
 
-  async function analyse(newPhoto: File | null, newChoice: Choice) {
-    if (!newPhoto) return;
-
-    const request = ++latestRequest.current;
+    setPhoto(file);
+    setResult(null);
     setStatus("Analysing...");
     setError("");
 
+    const request = ++latestRequest.current;
     try {
-      const answer = await predict(newPhoto, newChoice.arch, newChoice.backbone, newChoice.init);
+      const answer = await predict(file, model.arch, model.backbone, model.init);
       if (request !== latestRequest.current) return;
       setResult(answer);
     } catch (e) {
@@ -81,152 +78,168 @@ export default function Dashboard() {
     setStatus("");
   }
 
-  function choose(newChoice: Choice) {
-    setChoice(newChoice);
-    analyse(photo, newChoice);
-  }
-
-  function pickArch(arch: string) {
-    const top = best(models.filter((m) => m.arch === arch));
-    choose({ arch, backbone: top.backbone, init: top.init });
-  }
-
-  function pickBackbone(backbone: string) {
-    const top = best(models.filter((m) => m.arch === choice.arch && m.backbone === backbone));
-    choose({ ...choice, backbone, init: top.init });
-  }
-
-  function pickInit(init: string) {
-    choose({ ...choice, init });
-  }
-
-  function pickPhoto(file: File | undefined) {
-    if (!file) return;
-    setPhoto(file);
-    setResult(null);
-    analyse(file, choice);
-  }
+  const picker = (
+    <input
+      type="file"
+      accept="image/jpeg,image/png"
+      aria-label="Upload an aerial photo"
+      disabled={!model}
+      onChange={(e) => pickPhoto(e.target.files?.[0])}
+    />
+  );
 
   return (
     <>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <h1>Plastic Waste Monitoring Dashboard</h1>
+      <header className={styles.nav}>
+        <div className={styles.navInner}>
+          <p className={styles.navTitle}>PDIS-Net</p>
+          {photo && (
+            <label className={styles.navButton}>
+              Replace
+              {picker}
+            </label>
+          )}
         </div>
       </header>
 
       <main className={styles.page}>
-        <div className={styles.columns}>
-          <section className={styles.left}>
-            <div className={styles.panel}>
-              <div className={styles.modelPicker}>
-                <label>
-                  Model
-                  <select value={choice.arch} onChange={(e) => pickArch(e.target.value)}>
-                    {archs.map((arch) => (
-                      <option key={arch} value={arch}>
-                        {ARCH_NAMES[arch] ?? arch}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        <div className={styles.titleBlock}>
+          <h1>Plastic Waste Monitoring Dashboard</h1>
+          <p>Segment floating plastic in aerial photos.</p>
+        </div>
 
-                <label>
-                  Backbone
-                  <select value={choice.backbone} onChange={(e) => pickBackbone(e.target.value)}>
-                    {backbones.map((backbone) => (
-                      <option key={backbone} value={backbone}>
-                        {BACKBONE_NAMES[backbone] ?? backbone}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        <section className={styles.photoCard}>
+          {!photoUrl && (
+            <label className={styles.empty}>
+              <svg
+                width="48"
+                height="48"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+              </svg>
+              <strong>No Photo</strong>
+              Drop an aerial photo here, JPG or PNG.
+              <span className={styles.button}>{model ? "Choose Photo" : "Connecting..."}</span>
+              {picker}
+            </label>
+          )}
 
-                <label>
-                  Pretrained weights
-                  <select value={choice.init} onChange={(e) => pickInit(e.target.value)}>
-                    {inits.map((m) => (
-                      <option key={m.init} value={m.init}>
-                        {INIT_NAMES[m.init] ?? m.init} (mIoU {m.miou.toFixed(3)})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              <button className={styles.uploadButton} onClick={() => fileInput.current?.click()}>
-                Upload Image
-              </button>
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/jpeg,image/png"
-                hidden
-                onChange={(e) => pickPhoto(e.target.files?.[0])}
-              />
-            </div>
-
-            <div className={styles.panel}>
-              <p className={styles.panelTitle}>Photo</p>
-              {photoUrl ? (
-                <img className={styles.image} src={photoUrl} alt="Uploaded aerial photo" />
-              ) : (
-                <div className={styles.emptyPhoto}>No photo yet</div>
+          {photoUrl && !result && (
+            <div className={styles.stage}>
+              <img src={photoUrl} alt="Uploaded aerial photo" />
+              {status && (
+                <p className={styles.hud}>
+                  <i className={styles.spinner} />
+                  {status}
+                </p>
               )}
             </div>
+          )}
 
-            <div className={styles.panel}>
-              <ResultView photoUrl={photoUrl} maskB64={result?.mask_png_b64 ?? null} />
-            </div>
-          </section>
+          {photoUrl && result && <ResultView photoUrl={photoUrl} maskB64={result.mask_png_b64} />}
+        </section>
 
-          <section className={styles.right}>
-            <div className={styles.cards}>
-              <div className={`${styles.card} ${result ? styles[`level_${result.level}`] : ""}`}>
-                Category
-                <strong>{result ? LEVEL_NAMES[result.level] : "-"}</strong>
+        <aside className={styles.side}>
+          <section>
+            <div className={styles.summary}>
+              <div className={styles.summaryHead}>
+                <h2>Plastic Coverage</h2>
+                {result && (
+                  <span className={`${styles.badge} ${styles[result.level]}`}>{LEVEL_NAMES[result.level]}</span>
+                )}
               </div>
-              <div className={styles.card}>
-                How Much Plastic Coverage
-                <strong>{result ? `${result.coverage_pct}%` : "-"}</strong>
-                <div className={styles.bar}>
-                  <div
-                    className={styles.barFill}
-                    style={{ width: `${Math.min((result?.coverage_pct ?? 0) / COVERAGE_SCALE, 1) * 100}%` }}
-                  />
-                  {CUT_OFFS.map((cut) => (
-                    <i key={cut} className={styles.tick} style={{ left: `${(cut / COVERAGE_SCALE) * 100}%` }} />
-                  ))}
-                </div>
-                <div className={styles.tickLabels}>
-                  {CUT_OFFS.map((cut) => (
-                    <span key={cut} style={{ left: `${(cut / COVERAGE_SCALE) * 100}%` }}>
-                      {cut}%
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {status && <p className={styles.status}>{status}</p>}
-            {error && <p className={styles.error}>{error}</p>}
-
-            {result && (
-              <p className={styles.note}>
-                Category compares this photo&apos;s plastic coverage with the 1,474 FloPWD photos that contain
-                plastic (bottom, middle or top third). It is not a water-quality rating. Model {result.model},{" "}
-                {result.inference_ms} ms.
+              <p className={`${styles.value} ${result ? "" : styles.waiting}`}>
+                {result ? result.coverage_pct.toFixed(2) : "—"}
+                {result && <small>%</small>}
               </p>
-            )}
+              <div className={styles.gauge}>
+                {ZONES.map((zone) => (
+                  <span
+                    key={zone.level}
+                    className={`${styles[zone.level]} ${result && result.level !== zone.level ? styles.dim : ""}`}
+                    style={{ flex: zone.size }}
+                  >
+                    {LEVEL_NAMES[zone.level]}
+                  </span>
+                ))}
+                {result && (
+                  <i
+                    className={styles.thumb}
+                    style={{ left: `${Math.min(result.coverage_pct / COVERAGE_SCALE, 1) * 100}%` }}
+                  />
+                )}
+              </div>
+            </div>
+            <p className={styles.footnote}>
+              Low &lt; {CUT_OFFS[0]}% ≤ Moderate &lt; {CUT_OFFS[1]}% ≤ High: the bottom, middle and top third of the
+              1,474 FloPWD photos that contain plastic. Not a water-quality rating.
+            </p>
           </section>
-        </div>
+
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+
+          {result && (
+            <section>
+              <h2 className={styles.sectionTitle}>Details</h2>
+              <dl className={styles.list}>
+                <div>
+                  <dt>Photo size</dt>
+                  <dd>
+                    {result.width} × {result.height}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Inference time</dt>
+                  <dd>{result.inference_ms} ms</dd>
+                </div>
+              </dl>
+            </section>
+          )}
+
+          <section>
+            <h2 className={styles.sectionTitle}>Model</h2>
+            <dl className={styles.list}>
+              <div>
+                <dt>Server</dt>
+                <dd className={model ? styles.online : ""}>{model ? "Connected" : "Connecting..."}</dd>
+              </div>
+              {model && (
+                <>
+                  <div>
+                    <dt>Architecture</dt>
+                    <dd>
+                      {ARCH_NAMES[model.arch] ?? model.arch} {BACKBONE_NAMES[model.backbone] ?? model.backbone}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Pretrained on</dt>
+                    <dd>{INIT_NAMES[model.init] ?? model.init}</dd>
+                  </div>
+                  <div>
+                    <dt>Test mIoU</dt>
+                    <dd>{model.miou.toFixed(3)}</dd>
+                  </div>
+                </>
+              )}
+            </dl>
+          </section>
+        </aside>
       </main>
     </>
   );
-}
-
-function unique(values: string[]) {
-  return [...new Set(values)];
 }
 
 function best(rows: ModelInfo[]) {

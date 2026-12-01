@@ -6,26 +6,6 @@ import ResultView from "@/components/ResultView";
 import { listModels, predict, type ModelInfo, type Prediction } from "@/lib/api/client";
 import styles from "./page.module.css";
 
-const ARCH_NAMES: Record<string, string> = {
-  segformer: "SegFormer",
-  unet: "U-Net",
-  deeplab: "DeepLabV3+",
-};
-const BACKBONE_NAMES: Record<string, string> = {
-  mit_b0: "MiT-B0",
-  mit_b3: "MiT-B3",
-  mit_b5: "MiT-B5",
-  resnet34: "ResNet-34",
-  resnet50: "ResNet-50",
-  resnet101: "ResNet-101",
-};
-const INIT_NAMES: Record<string, string> = {
-  raw: "None (from scratch)",
-  imagenet: "ImageNet",
-  aerial: "Aerial (tree canopy)",
-  ade: "ADE20K",
-  drone: "Drone",
-};
 const LEVEL_NAMES: Record<string, string> = {
   none: "None",
   low: "Low",
@@ -208,34 +188,6 @@ export default function Dashboard() {
               </dl>
             </section>
           )}
-
-          <section>
-            <h2 className={styles.sectionTitle}>Model</h2>
-            <dl className={styles.list}>
-              <div>
-                <dt>Server</dt>
-                <dd className={model ? styles.online : ""}>{model ? "Connected" : "Connecting..."}</dd>
-              </div>
-              {model && (
-                <>
-                  <div>
-                    <dt>Architecture</dt>
-                    <dd>
-                      {ARCH_NAMES[model.arch] ?? model.arch} {BACKBONE_NAMES[model.backbone] ?? model.backbone}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Pretrained on</dt>
-                    <dd>{INIT_NAMES[model.init] ?? model.init}</dd>
-                  </div>
-                  <div>
-                    <dt>Test mIoU</dt>
-                    <dd>{model.miou.toFixed(3)}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-          </section>
         </aside>
       </main>
     </>

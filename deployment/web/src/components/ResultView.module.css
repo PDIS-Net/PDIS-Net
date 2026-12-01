@@ -7,6 +7,16 @@
   width: 100%;
 }
 
+.noPreview {
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--secondary);
+}
+
 .highlight {
   position: absolute;
   inset: 0;

@@ -1,12 +1,12 @@
 :root {
-  --bg: #f3f5f8;
-  --surface: #ffffff;
-  --border: #dde3eb;
-  --text: #16181d;
-  --muted: #5b6472;
-  --accent: #0e4dbf;
-  --accent-hover: #0a3c97;
-  --accent-soft: #e5f2fc;
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --label: #000000;
+  --secondary: #6c6c70;
+  --separator: rgb(60 60 67 / 0.29);
+  --fill: rgb(118 118 128 / 0.12);
+  --blue: #0064d2;
+  --plastic: rgb(255 59 48 / 0.6);
 }
 
 * {
@@ -16,7 +16,18 @@
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-sans), sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--label);
   background: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

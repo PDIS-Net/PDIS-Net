@@ -148,6 +148,8 @@
 .stage img {
   display: block;
   width: 100%;
+  aspect-ratio: auto 16 / 9;
+  background: var(--fill);
 }
 
 .hud {

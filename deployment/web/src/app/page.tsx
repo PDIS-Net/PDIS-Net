@@ -38,16 +38,18 @@ export default function Dashboard() {
       .catch(() => setError("Cannot reach the server. It may be waking up, refresh in a minute."));
   }, []);
 
-  async function pickPhoto(file: File | undefined) {
-    if (!file || !model) return;
+  async function pickPhoto(picked: File | undefined) {
+    if (!picked || !model) return;
 
-    setPhoto(file);
     setResult(null);
     setStatus("Analysing...");
     setError("");
 
     const request = ++latestRequest.current;
     try {
+      const file = new File([await picked.arrayBuffer()], picked.name, { type: picked.type });
+      if (request !== latestRequest.current) return;
+      setPhoto(file);
       const answer = await predict(file, model.arch, model.backbone, model.init);
       if (request !== latestRequest.current) return;
       setResult(answer);

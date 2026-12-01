@@ -39,10 +39,8 @@ def predict(
     }
 
 def mask_to_png_base64(mask):
-    black_and_white = Image.fromarray(
-        mask.astype(np.uint8) * 255,
-        mode="L"
-    )
+    white = mask.astype(np.uint8) * 255
+    stencil = Image.fromarray(np.dstack([white, white]))  # "LA" = grey + alpha, both = the mask
     buffer = io.BytesIO()
-    black_and_white.save(buffer, format="PNG")
+    stencil.save(buffer, format="PNG")
     return base64.b64encode(buffer.getvalue()).decode()

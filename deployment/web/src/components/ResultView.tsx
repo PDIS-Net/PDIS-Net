@@ -6,7 +6,12 @@ import styles from "./ResultView.module.css";
 
 export default function ResultView({ photoUrl, maskB64 }: { photoUrl: string; maskB64: string }) {
   const [split, setSplit] = useState(50);
+  const [broken, setBroken] = useState(false);
   const maskUrl = `data:image/png;base64,${maskB64}`;
+
+  if (broken) {
+    return <p className={styles.noPreview}>This browser couldn&apos;t show the photo. The numbers are still correct.</p>;
+  }
 
   return (
     <div className={styles.stage}>
@@ -14,6 +19,7 @@ export default function ResultView({ photoUrl, maskB64 }: { photoUrl: string; ma
         className={styles.image}
         src={photoUrl}
         alt="Uploaded aerial photo. Right of the line, detected plastic is shown in red."
+        onError={() => setBroken(true)}
       />
       <div
         className={styles.highlight}

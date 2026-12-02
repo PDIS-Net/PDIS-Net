@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import ResultView from "@/components/ResultView";
+import Tutorial from "@/components/Tutorial";
 import { listModels, predict, type ModelInfo, type Prediction } from "@/lib/api/client";
 import styles from "./page.module.css";
 
@@ -74,7 +75,8 @@ export default function Dashboard() {
     <>
       <header className={styles.nav}>
         <div className={styles.navInner}>
-          <p className={styles.navTitle}>PDIS-Net</p>
+          <Tutorial />
+          <p className={styles.navTitle}>Plastic Debris Image Segmentation Network</p>
           {photo && (
             <label className={styles.navButton}>
               Replace

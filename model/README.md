@@ -11,16 +11,20 @@ The v4 notebooks store a different (dataset-level) score, so their rows use the 
 
 | run | version | foreground IoU | mIoU | background IoU | dice | mPA |
 |---|---|---|---|---|---|---|
+| 02-segformer-mitb3-imagenet | v4-final-s456 | 0.6929 | 0.8327 | 0.9725 | 0.7847 | 0.9148 |
 | 02-segformer-mitb3-imagenet | v4-final | 0.6926 | 0.8320 | 0.9715 | 0.7839 | 0.9138 |
+| 02-segformer-mitb3-imagenet | v4-final-s123 | 0.6924 | 0.8319 | 0.9715 | 0.7830 | 0.9131 |
 | 02-segformer-mitb3-imagenet | v1-80ep-poly | 0.6828 | 0.8258 | 0.9687 | 0.7798 | 0.9124 |
 | 02-segformer-mitb3-imagenet | v1 | 0.6746 | 0.8210 | 0.9675 | 0.7720 | 0.8975 |
 | 02-segformer-mitb3-imagenet | v3 | 0.6670 | 0.8177 | 0.9683 | 0.7620 | 0.9095 |
 | 02-segformer-mitb3-imagenet | v2-curriculum-sw20-s42 | 0.6653 | 0.8169 | 0.9686 | 0.7611 | 0.8974 |
+| 02-segformer-mitb3-imagenet | v1-s456 | 0.6646 | 0.8166 | 0.9686 | 0.7623 | nan |
 | 02-segformer-mitb3-imagenet | v2-clean-stage1 | 0.6540 | 0.8162 | 0.9785 | 0.7524 | 0.9086 |
 | 04-segformer-mitb3-aerial | v1 | 0.6595 | 0.8140 | 0.9685 | 0.7588 | 0.9022 |
 | 13-deeplabv3plus-mitb3-imagenet | v2 | 0.6495 | 0.8092 | 0.9688 | 0.7470 | 0.8908 |
 | 07-segformer-mitb5-imagenet | v1 | 0.6501 | 0.8087 | 0.9673 | 0.7483 | 0.8886 |
 | 05-segformer-mitb3-ade | v1 | 0.6499 | 0.8077 | 0.9654 | 0.7469 | 0.9006 |
+| 02-segformer-mitb3-imagenet | v1-s123 | 0.6434 | 0.8050 | 0.9665 | 0.7440 | nan |
 | 02-segformer-mitb3-imagenet | v2-curriculum-sw20-s43 | 0.6428 | 0.8048 | 0.9668 | 0.7401 | 0.8853 |
 | 02-segformer-mitb3-imagenet | v1-80ep | 0.6367 | 0.8005 | 0.9643 | 0.7354 | 0.9082 |
 | 03-unet-mitb3-imagenet | v1 | 0.6128 | 0.7918 | 0.9709 | 0.7125 | 0.8666 |

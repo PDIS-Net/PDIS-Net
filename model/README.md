@@ -28,13 +28,14 @@ The v4 notebooks store a different (dataset-level) score, so their rows use the 
 | 02-segformer-mitb3-imagenet | v2-curriculum-sw20-s43 | 0.6428 | 0.8048 | 0.9668 | 0.7401 | 0.8853 |
 | 02-segformer-mitb3-imagenet | v1-80ep | 0.6367 | 0.8005 | 0.9643 | 0.7354 | 0.9082 |
 | 03-unet-mitb3-imagenet | v1 | 0.6128 | 0.7918 | 0.9709 | 0.7125 | 0.8666 |
-| 17-deeplab-resnet101-imagenet | v1 | 0.6002 | 0.7816 | 0.9631 | 0.6999 | nan |
+| 17-deeplab-resnet101-imagenet | v1 | 0.6002 | 0.7816 | 0.9631 | 0.6999 | 0.8581 |
 | 02-segformer-mitb3-imagenet | v4 | 0.6011 | 0.7810 | 0.9609 | 0.6988 | 0.9069 |
 | 06-segformer-mitb3-drone | v1 | 0.6001 | 0.7809 | 0.9617 | 0.6996 | 0.8822 |
 | 10-segformer-resnet34-imagenet | v1 | 0.5969 | 0.7801 | 0.9632 | 0.6950 | 0.8741 |
 | 14-deeplabv3plus-resnet34-imagenet | v2 | 0.5999 | 0.7753 | 0.9506 | 0.7016 | 0.8824 |
 | 09-unet-resnet34-imagenet | v1 | 0.5694 | 0.7677 | 0.9661 | 0.6681 | 0.8705 |
 | 12-segformer-mitb0-imagenet | v2 | 0.5521 | 0.7552 | 0.9583 | 0.6509 | 0.8725 |
+| 16-deeplab-resnet50-imagenet-v1 | v1 | 0.5482 | 0.7533 | 0.9584 | 0.6470 | 0.8670 |
 | 11-segformer-resnet34-raw | v2 | 0.3779 | 0.6535 | 0.9292 | 0.4580 | 0.8274 |
 | 08-unet-resnet34-raw | v1 | 0.3464 | 0.6494 | 0.9524 | 0.4427 | 0.8346 |
 | 15-deeplabv3plus-resnet34-raw | v2 | 0.2727 | 0.5867 | 0.9007 | 0.3562 | 0.8237 |

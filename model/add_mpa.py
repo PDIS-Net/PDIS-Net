@@ -15,21 +15,18 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
+# model folder: (results folder, backbone or HF model id)
 RUNS = {
-    "01-segformer-mitb3-raw": "nvidia/mit-b3",
-    "02-segformer-mitb3-imagenet": "nvidia/mit-b3",
-    "03-unet-mitb3-imagenet": "mit_b3",
-    "04-segformer-mitb3-aerial": "restor/tcd-segformer-mit-b3",
-    "05-segformer-mitb3-ade": "nvidia/segformer-b3-finetuned-ade-512-512",
-    "06-segformer-mitb3-drone": "pablojrios/segformer-b3-finetuned-drones",
-    "07-segformer-mitb5-imagenet": "nvidia/mit-b5",
-    "08-unet-resnet34-raw": "resnet34",
-}
+    "16-deeplab-resnet50-imagenet-v1": ("16-deeplab-resnet50-imagenet-v1", "resnet50"),
+    "17-deeplab-resnet101-imagenet/v1": ("17-deeplab-resnet101-imagenet-v1", "resnet101"),
+}  # ponytail: only runs still missing mPA; 01-08 were back-filled earlier (their entries live in git history)
 
 
-def build(src):
+def build(src, arch):
     if "/" in src:
         return SegformerForSemanticSegmentation(SegformerConfig.from_pretrained(src, num_labels=2))
+    if arch == "deeplab":
+        return smp.DeepLabV3Plus(src, encoder_weights=None, classes=2)
     return smp.Unet(src, encoder_weights=None, classes=2)
 
 
@@ -58,20 +55,20 @@ def score(model, names, size):
     return (mean(fg_iou) + mean(bg_iou)) / 2, mean(bg_acc), (mean(fg_acc) + mean(bg_acc)) / 2
 
 
-for run, src in RUNS.items():
-    files = [ROOT / "model" / run / "v1" / "test_metrics.json", ROOT / "results" / run / "v1" / "test_metrics.json"]
+for model_dir, (results_dir, src) in RUNS.items():
+    files = [ROOT / "model" / model_dir / "test_metrics.json", ROOT / "results" / results_dir / "test_metrics.json"]
     m = json.loads(files[0].read_text())
 
-    model = build(src)
-    weights = next((ROOT / "model" / run / "v1").glob("*.pth"))
+    model = build(src, m["cfg"]["arch"])
+    weights = next((ROOT / "model" / model_dir).glob("*.pth"))
     model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
     model.to(DEVICE).eval()
 
-    names = pd.read_csv(ROOT / "results" / run / "v1" / "split_test.csv")["image_name"]
+    names = pd.read_csv(ROOT / "results" / results_dir / "split_test.csv")["image_name"]
     miou, bg_acc, mpa = score(model, names, m["cfg"]["img_size"])
 
     ok = abs(miou - m["miou"]) < 1e-3
-    print(f"{run:30s} stored mIoU {m['miou']:.4f} | re-scored {miou:.4f} | mPA {mpa:.4f} | {'written' if ok else 'MISMATCH, skipped'}")
+    print(f"{model_dir:34s} stored mIoU {m['miou']:.4f} | re-scored {miou:.4f} | mPA {mpa:.4f} | {'written' if ok else 'MISMATCH, skipped'}")
     if ok:
         for f in files:
             d = json.loads(f.read_text())

@@ -30,5 +30,7 @@
     "threshold": 0.5,
     "dup_hamming": 5,
     "run_id": "deeplab-resnet101-imagenet"
-  }
+  },
+  "background_acc": 0.9734241366386414,
+  "mpa": 0.8580876588821411
 }
